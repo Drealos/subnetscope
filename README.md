@@ -1,6 +1,5 @@
 # SubnetScope: check if a Bittensor subnet is healthy before you join
 
-Built by Segzy.
 
 A read-only developer tool for Bittensor builders: rank subnets by health,
 spot thin validator sets and dead emission, simulate how incentive splits
