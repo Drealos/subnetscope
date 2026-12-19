@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubnetScope: Bittensor subnet health, no keys, no wallet</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>SubnetScope</h1>
+  <p class="sub">Bittensor subnet health, emissions and incentive simulation for builders.
+  Read-only. No wallet, no API key, no account. Import a subnet snapshot you exported,
+  or explore the labelled sample data.</p>
+
+  <section class="card">
+    <h2>1. Load a snapshot</h2>
+    <div class="row">
+      <button id="loadSample">Load sample data</button>
+      <label class="file">Import JSON <input id="file" type="file" accept=".json,application/json"></label>
+      <button id="checkChain">Check live chain head (RPC)</button>
+    </div>
+    <p id="status" role="status">Sample data is for demo only, not live chain values.</p>
+    <div id="tableWrap"></div>
+    <div id="alerts"></div>
+    <button id="exportReport" disabled>Download markdown report</button>
+  </section>
+
+  <section class="card">
+    <h2>2. Simulate incentives</h2>
+    <label>Emission TAO/day <input id="emission" type="number" value="100" min="0" step="any"></label>
+    <label>Miner share % <input id="minerShare" type="number" value="41" min="0" max="100" step="any"></label>
+    <label>Miner weights (comma list) <input id="weights" type="text" value="3,1,1"></label>
+    <label>Validator stakes TAO (comma list) <input id="stakes" type="text" value="900,100"></label>
+    <button id="simulate">Simulate</button>
+    <pre id="simOut">Model only: miners split by weight, validators split by stake.</pre>
+  </section>
+
+  <section class="card">
+    <h2>3. Registration cost planner</h2>
+    <label>Current cost TAO <input id="regCost" type="number" value="10" min="0" step="any"></label>
+    <label>Tempos to wait <input id="tempos" type="number" value="50" min="0" step="1"></label>
+    <button id="estimate">Estimate</button>
+    <p id="regOut">Decay model for planning, not a chain quote.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

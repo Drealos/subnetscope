@@ -1,0 +1,1 @@
+{"description":"Bittensor subnet health, emissions and incentive simulation. Read-only, no wallet, no API key.","engines":{"node":">=18"},"license":"MIT","name":"subnetscope","private":true,"scripts":{"report":"node cli.mjs","serve":"python3 -m http.server 8080","test":"node --test"},"type":"module","version":"0.1.0"}
