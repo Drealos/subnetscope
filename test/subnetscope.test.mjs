@@ -75,3 +75,17 @@ test("rpc client resolves result and surfaces errors without a network", async (
   }
   await assert.rejects(rpcCall("wss://example.invalid", "x", [], { WebSocketImpl: ErrWS }), /could not reach/);
 });
+
+test("rejects duplicate netuids, bad rows and non-finite inputs", () => {
+  assert.throws(() => parseSnapshot([{ netuid: 1 }, { netuid: 1 }]), /duplicate netuid/);
+  assert.throws(() => parseSnapshot([null]), /must be an object/);
+  assert.throws(() => simulateIncentive({ emissionTaoPerDay: NaN, miners: [], validators: [] }), /non-negative/);
+  assert.throws(() => simulateIncentive({ emissionTaoPerDay: 1, minerShare: NaN, miners: [], validators: [] }), /between 0 and 1/);
+  assert.throws(() => estimateRegistrationCost({ currentCostTao: 10, tempos: NaN }), /tempos/);
+  assert.throws(() => estimateRegistrationCost({ currentCostTao: 10, tempos: -1 }), /tempos/);
+});
+
+test("markdown report escapes pipes in subnet names", () => {
+  const ranked = rankSubnets(parseSnapshot([{ netuid: 7, name: "a|b", emission: 1, miners: 20, validators: 9 }]));
+  assert.ok(markdownReport(ranked, []).includes("a\\|b"));
+});
