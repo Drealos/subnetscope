@@ -36,7 +36,7 @@ by tests.
 ## Run it
 
 ```bash
-npm test          # 7 tests, node:test, nothing to install
+npm test          # 9 tests, node:test, nothing to install
 node cli.mjs      # report from labelled sample data
 python3 -m http.server 8080   # then open http://localhost:8080
 ```

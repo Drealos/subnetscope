@@ -2,16 +2,17 @@ import { parseSnapshot, rankSubnets, alertsFor, simulateIncentive, estimateRegis
 import { chainStatus } from "./lib/rpc.mjs";
 
 const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let ranked = [], alerts = [], source = "sample data";
 
 function render() {
-  const rows = ranked.map((s) => `<tr><td>${s.netuid}</td><td>${s.name}</td><td><strong>${s.score}</strong></td>` +
+  const rows = ranked.map((s) => `<tr><td>${s.netuid}</td><td>${esc(s.name)}</td><td><strong>${s.score}</strong></td>` +
     `<td>${formatTao(s.emissionTaoPerDay)}</td><td>${formatTao(s.totalStakeTao)}</td><td>${s.miners}</td>` +
     `<td>${s.validators}</td><td>${formatTao(s.registrationCostTao)}</td></tr>`).join("");
   $("tableWrap").innerHTML = `<table><thead><tr><th>NetUID</th><th>Name</th><th>Health</th><th>Emission TAO/day</th>` +
     `<th>Stake TAO</th><th>Miners</th><th>Validators</th><th>Reg cost TAO</th></tr></thead><tbody>${rows}</tbody></table>`;
   $("alerts").innerHTML = alerts.length
-    ? "<h3>Alerts</h3><ul>" + alerts.map((a) => `<li>[${a.level}] netuid ${a.netuid}: ${a.message}</li>`).join("") + "</ul>"
+    ? "<h3>Alerts</h3><ul>" + alerts.map((a) => `<li>[${esc(a.level)}] netuid ${a.netuid}: ${esc(a.message)}</li>`).join("") + "</ul>"
     : "<p>No alerts at current thresholds.</p>";
   $("exportReport").disabled = false;
 }
@@ -28,7 +29,13 @@ function load(raw, label) {
   }
 }
 
-$("loadSample").onclick = async () => load(await (await fetch("data/sample-subnets.json")).text(), "SAMPLE data, not live chain values");
+$("loadSample").onclick = async () => {
+  try {
+    const res = await fetch("data/sample-subnets.json");
+    if (!res.ok) throw new Error(`sample data request failed (${res.status})`);
+    load(await res.text(), "SAMPLE data, not live chain values");
+  } catch (e) { $("status").textContent = `Could not load sample data: ${e.message}`; }
+};
 $("file").onchange = async (e) => { const f = e.target.files[0]; if (f) load(await f.text(), f.name); };
 $("checkChain").onclick = async () => {
   $("status").textContent = "Checking Finney RPC, read-only...";
@@ -42,7 +49,7 @@ $("checkChain").onclick = async () => {
 $("exportReport").onclick = () => {
   const blob = new Blob([markdownReport(ranked, alerts, { source })], { type: "text/markdown" });
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "subnetscope-report.md" });
-  a.click(); URL.revokeObjectURL(a.href);
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 const list = (id) => $(id).value.split(",").map((x) => Number(x.trim()) || 0);
 $("simulate").onclick = () => {
@@ -60,6 +67,8 @@ $("simulate").onclick = () => {
   } catch (e) { $("simOut").textContent = e.message; }
 };
 $("estimate").onclick = () => {
-  const est = estimateRegistrationCost({ currentCostTao: Number($("regCost").value), tempos: Number($("tempos").value) });
-  $("regOut").textContent = `Estimated cost after ${$("tempos").value} tempos: ${formatTao(est)} TAO (decay model, not a chain quote).`;
+  try {
+    const est = estimateRegistrationCost({ currentCostTao: Number($("regCost").value), tempos: Number($("tempos").value) });
+    $("regOut").textContent = `Estimated cost after ${$("tempos").value} tempos: ${formatTao(est)} TAO (decay model, not a chain quote).`;
+  } catch (e) { $("regOut").textContent = e.message; }
 };
